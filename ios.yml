@@ -1,0 +1,20 @@
+name: Build iPhone
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned app
+        run: |
+          set -eu
+          xcodebuild -project Sirius.xcodeproj -target Sirius -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR="$PWD/output" build
+          mkdir Payload
+          cp -R output/Sirius.app Payload/
+          zip -qr Sirius-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sirius-unsigned
+          path: Sirius-unsigned.ipa
